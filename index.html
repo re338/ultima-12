@@ -1,0 +1,3508 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestión - El Empalme</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-start: #eef4ff;
+            --bg-end: #dbeafe;
+            --surface: #ffffff;
+            --surface-muted: #f8fafc;
+            --text: #0f172a;
+            --text-soft: #475569;
+            --primary: #1d4ed8;
+            --primary-strong: #1e40af;
+            --border: #dbe2ea;
+            --shadow-soft: 0 10px 28px rgba(15, 23, 42, 0.08);
+        }
+
+        body {
+            font-family: 'Montserrat', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: radial-gradient(circle at top right, var(--bg-start), var(--bg-end));
+            min-height: 100vh;
+            color: var(--text);
+            line-height: 1.5;
+        }
+
+        header {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(6px);
+            padding: 14px 0;
+            border-bottom: 1px solid var(--border);
+            box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary-strong);
+            letter-spacing: -0.02em;
+        }
+
+        .logo h1 {
+            font-size: 1.65rem;
+            font-weight: 800;
+            color: var(--primary-strong);
+        }
+
+        .connection-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .status-offline {
+            background: #fee;
+            color: #c53030;
+        }
+
+        .status-online {
+            background: #f0fff4;
+            color: #38a169;
+        }
+
+        .status-syncing {
+            background: #fffbeb;
+            color: #d97706;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 22px auto;
+            padding: 0 20px;
+        }
+
+        /* Tabs */
+        .tabs-container {
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 14px;
+            padding: 8px 10px;
+            margin: 0 auto 25px;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(180px, 1fr));
+            gap: 10px;
+            align-items: center;
+            width: min(780px, 100%);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-soft);
+        }
+
+        .tab-btn {
+            padding: 11px 20px;
+            border: none;
+            background: transparent;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: var(--text-soft);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .tab-btn:hover {
+            background: #eff6ff;
+            color: var(--primary);
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 6px 16px rgba(29, 78, 216, 0.2);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Cards */
+        .card {
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-soft);
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            margin-bottom: 18px;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+        }
+
+        /* Form Groups */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-soft);
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            background: var(--surface-muted);
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+            background: #fff;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .help-text {
+            font-size: 0.85rem;
+            color: #666;
+            margin-top: 6px;
+        }
+
+        .help-text code {
+            background: #f3f4f6;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+        }
+
+        /* Form Section and Row */
+        .form-section {
+            background: #f8fafc;
+            padding: 18px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            border-left: 4px solid var(--primary);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(66, 133, 244, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(52, 168, 83, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(234, 67, 53, 0.4);
+        }
+
+        .btn-outline {
+            background: white;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        /* File Upload */
+        .file-upload-area {
+            border: 3px dashed #cbd5e1;
+            border-radius: 16px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8fafc;
+        }
+
+        .file-upload-area:hover {
+            border-color: #4285f4;
+            background: #eff6ff;
+        }
+
+        .file-upload-area.dragover {
+            border-color: #4285f4;
+            background: #dbeafe;
+        }
+
+        .file-upload-area i {
+            font-size: 3rem;
+            color: #94a3b8;
+            margin-bottom: 15px;
+        }
+
+        .file-upload-area p {
+            color: #64748b;
+            font-size: 1.1rem;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .stat-icon.blue { background: linear-gradient(135deg, #4285f4, #3367d6); }
+        .stat-icon.green { background: linear-gradient(135deg, #34a853, #2d8e47); }
+        .stat-icon.orange { background: linear-gradient(135deg, #fbbc04, #f9a825); }
+        .stat-icon.purple { background: linear-gradient(135deg, #9c27b0, #7b1fa2); }
+
+        .stat-content {
+            flex: 1;
+        }
+
+        .stat-value {
+            font-size: 2.2rem;
+            font-weight: bold;
+            color: #1e293b;
+            line-height: 1;
+        }
+
+        .stat-label {
+            color: #64748b;
+            font-size: 0.95rem;
+            margin-top: 5px;
+        }
+
+        /* Charts */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .chart-card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            color: #334155;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chart-card.simple-donut {
+            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+            padding: 24px 24px 20px;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .chart-card.simple-donut::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #3b82f6 0%, #10b981 55%, #f59e0b 100%);
+            opacity: 0.9;
+        }
+
+        .chart-card.simple-donut:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 18px 36px rgba(15, 23, 42, 0.14);
+        }
+
+        .chart-card.simple-donut h3 {
+            justify-content: flex-start;
+            font-size: 1.95rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: #0f172a;
+            margin-bottom: 14px;
+            gap: 8px;
+        }
+
+        .chart-card.simple-donut h3 i {
+            display: none;
+        }
+
+        .chart-card.simple-donut .chart-wrapper {
+            height: 180px;
+            min-height: 180px;
+            max-width: 220px;
+            margin: 10px auto 8px;
+        }
+
+        .chart-legend-custom {
+            margin-top: 14px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+            gap: 10px;
+        }
+
+        .legend-item {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 10px 8px 8px;
+            text-align: center;
+        }
+
+        .legend-main {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.98rem;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .legend-dot {
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.18);
+        }
+
+        .legend-value {
+            font-size: 2.05rem;
+            font-weight: 800;
+            line-height: 1.1;
+            margin-top: 4px;
+            letter-spacing: -0.03em;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 350px;
+            min-height: 350px;
+            width: 100%;
+        }
+        
+        .chart-wrapper canvas {
+            max-width: 100% !important;
+            height: auto !important;
+        }
+
+        /* Forms Grid */
+        .forms-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .form-card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            position: relative;
+        }
+
+        .form-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+            border-color: #4285f4;
+        }
+
+        .form-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .form-card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 8px;
+        }
+
+        .form-card-desc {
+            color: #64748b;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+
+        .form-card-meta {
+            display: flex;
+            gap: 15px;
+            font-size: 0.85rem;
+            color: #94a3b8;
+        }
+
+        .form-card-meta span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .form-card-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .form-card-actions .btn {
+            padding: 10px 18px;
+            font-size: 0.9rem;
+            flex: 1;
+            justify-content: center;
+        }
+
+        .delete-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #fee;
+            color: #dc2626;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .form-card:hover .delete-btn {
+            opacity: 1;
+        }
+
+        .delete-btn:hover {
+            background: #dc2626;
+            color: white;
+        }
+
+        /* Table */
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table th {
+            background: linear-gradient(135deg, #4285f4, #3367d6);
+            color: white;
+            padding: 16px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .data-table td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .data-table tr:hover {
+            background: #f8fafc;
+        }
+
+        .data-table tr:nth-child(even) {
+            background: #fafafa;
+        }
+
+        /* Badges */
+        .badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .badge-info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #64748b;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: #cbd5e1;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: #475569;
+        }
+
+        /* Badges */
+        .badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge-warning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge-info {
+            background: #dbeafe;
+            color: #0c4a6e;
+        }
+
+        /* Delete Button Small */
+        .btn-delete-small {
+            background: #fee;
+            color: #dc2626;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+        }
+
+        .btn-delete-small:hover {
+            background: #dc2626;
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .btn-edit-small {
+            background: #eef2ff;
+            color: #3730a3;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            margin-right: 6px;
+        }
+
+        .btn-edit-small:hover {
+            background: #3730a3;
+            color: white;
+            transform: scale(1.05);
+        }
+
+        /* Loading */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        .loading-content {
+            text-align: center;
+            color: white;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            padding: 16px 24px;
+            border-radius: 12px;
+            color: white;
+            font-weight: 500;
+            z-index: 1001;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .toast.success { background: #10b981; }
+        .toast.error { background: #ef4444; }
+        .toast.info { background: #3b82f6; }
+        .toast.warning { background: #f59e0b; }
+
+        /* Instructions */
+        .instructions {
+            background: #eff6ff;
+            border-left: 4px solid #4285f4;
+            padding: 20px;
+            border-radius: 0 12px 12px 0;
+            margin-bottom: 25px;
+        }
+
+        .instructions h4 {
+            color: #1e40af;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .instructions ol {
+            margin-left: 20px;
+            color: #374151;
+        }
+
+        .instructions li {
+            margin-bottom: 8px;
+        }
+
+        .instructions code {
+            background: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: #e2e8f0;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4285f4, #34a853);
+            border-radius: 6px;
+            transition: width 0.8s ease;
+        }
+
+        /* Analysis Cards */
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .analysis-card {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 20px;
+            border-left: 4px solid #4285f4;
+        }
+
+        .analysis-card h4 {
+            font-size: 1rem;
+            margin-bottom: 15px;
+            color: #334155;
+        }
+
+        .analysis-stat {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .analysis-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #4285f4;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h3 {
+            font-size: 1.3rem;
+            color: #1e293b;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #64748b;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .tabs-container {
+                width: 100%;
+                grid-template-columns: 1fr;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .forms-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .btn-group {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .chart-card.simple-donut h3 {
+                justify-content: center;
+            }
+
+            .chart-legend-custom {
+                grid-template-columns: 1fr;
+            }
+
+            .analysis-main-title {
+                font-size: 2rem;
+            }
+
+            .analysis-main-subtitle {
+                font-size: 1.3rem;
+            }
+
+            .analysis-main-total {
+                font-size: 1.25rem;
+            }
+        }
+
+        /* Analysis Section */
+        .analysis-header {
+            display: block;
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .analysis-main-title {
+            margin: 0;
+            font-size: 2.25rem;
+            font-weight: 700;
+            color: #0f172a;
+            letter-spacing: 0;
+        }
+
+        .analysis-main-subtitle {
+            margin: 8px 0 16px;
+            font-size: 1.35rem;
+            font-weight: 500;
+            color: #475569;
+        }
+
+        .analysis-main-total {
+            display: inline-block;
+            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 10px 20px;
+            font-size: 1.45rem;
+            font-weight: 700;
+            color: #111827;
+            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+        }
+
+        .analysis-main-total span {
+            color: #1d4ed8;
+        }
+
+        .community-filter-card {
+            background: rgba(255, 255, 255, 0.94);
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 18px 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+        }
+
+        .community-filter-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .community-filter-title i {
+            color: #374151;
+        }
+
+        .community-filter-label {
+            display: block;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #4b5563;
+            margin-bottom: 8px;
+        }
+
+        .community-filter-select {
+            width: 100%;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 11px 12px;
+            font-size: 0.95rem;
+            color: #111827;
+            background: #f8fafc;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .community-filter-select:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        /* Animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-in {
+            animation: fadeIn 0.5s ease forwards;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-city"></i>
+                <h1>Sistema de Gestión - El Empalme</h1>
+            </div>
+            <div class="connection-status status-offline" id="connectionStatus">
+                <i class="fas fa-circle"></i>
+                <span>Modo Offline</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Tabs -->
+        <div class="tabs-container">
+            <button class="tab-btn active" data-tab="manual">
+                <i class="fas fa-pen-nib"></i> Ingreso Manual
+            </button>
+            <button class="tab-btn" data-tab="data">
+                <i class="fas fa-chart-bar"></i> Análisis
+            </button>
+            <button class="tab-btn" data-tab="import">
+                <i class="fas fa-file-csv"></i> Importar CSV
+            </button>
+        </div>
+
+        <!-- Tab: Ingreso Manual de Datos -->
+        <div id="tab-manual" class="tab-content active">
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-pen-nib"></i> Registrar Datos Manualmente</h2>
+                
+                <div class="form-section">
+                    <h3 style="margin-top: 0; color: #1e293b; font-size: 1.1rem; margin-bottom: 20px;">
+                        <i class="fas fa-list-check"></i> Datos del Registro
+                    </h3>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="manualDate">Fecha *</label>
+                            <input type="date" id="manualDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="manualRecordNumber"># Registro * (automático)</label>
+                            <input type="number" min="1" id="manualRecordNumber" readonly required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="manualLocation">Ubicación *</label>
+                            <input type="text" id="manualLocation" placeholder="Ej: Sin Ub." required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="manualContract">Contrato *</label>
+                            <select id="manualContract" required>
+                                <option value="">Seleccionar...</option>
+                                <option value="Si">Si</option>
+                                <option value="No">No</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="manualType">Tipo *</label>
+                        <select id="manualType" required>
+                            <option value="">Seleccionar...</option>
+                            <option value="Municipal">Municipal</option>
+                            <option value="Privado">Privado</option>
+                            <option value="Sin servicio">Sin servicio</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="btn-group" style="margin-top: 25px;">
+                    <button class="btn btn-primary" id="manualSubmitBtn" onclick="addManualData()">
+                        <i class="fas fa-save"></i> Guardar Datos
+                    </button>
+                    <button class="btn btn-outline" onclick="clearManualForm()">
+                        <i class="fas fa-redo"></i> Limpiar Formulario
+                    </button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-database"></i> Datos Registrados Manualmente</h2>
+                <div id="manualDataContainer">
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <h3>Sin datos registrados</h3>
+                        <p>Los datos que registres manualmente aparecerán aquí</p>
+                    </div>
+                </div>
+                <div class="btn-group" style="margin-top: 15px;">
+                    <button class="btn btn-outline" onclick="clearAllStoredData()" style="border-color: #dc2626; color: #dc2626;">
+                        <i class="fas fa-trash-alt"></i> Eliminar Todos los Datos (Manual + CSV)
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Análisis -->
+        <div id="tab-data" class="tab-content">
+            <!-- Header con Título y Total -->
+            <div class="analysis-header">
+                <h1 class="analysis-main-title" id="analysisMainTitle">Corregimiento El Empalme</h1>
+                <p class="analysis-main-subtitle" id="analysisMainSubtitle">Estadísticas Generales</p>
+                <div class="analysis-main-total">
+                    Total de casas: <span id="totalHouses">0</span>
+                </div>
+            </div>
+
+            <div class="community-filter-card">
+                <h2 class="community-filter-title">
+                    <i class="fas fa-map-marker-alt"></i> Filtrar por Comunidad
+                </h2>
+                <label for="communityFilter" class="community-filter-label">Filtrar por Comunidad:</label>
+                <select id="communityFilter" class="community-filter-select" onchange="updateAnalysis()">
+                    <option value="all">Todas las Comunidades (0 respuestas)</option>
+                </select>
+            </div>
+
+            <!-- Gráficas de Análisis -->
+            <div class="charts-grid">
+                <!-- Gráfica de Contrato -->
+                <div class="chart-card simple-donut">
+                    <h3><i class="fas fa-file-contract"></i>Contratos de Basura</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="contractChart" width="400" height="300"></canvas>
+                    </div>
+                    <div class="chart-legend-custom">
+                        <div class="legend-item">
+                            <div class="legend-main">
+                                <span class="legend-dot" style="background:#10b981"></span>
+                                <span>Con Contrato</span>
+                            </div>
+                            <div class="legend-value" id="contractConValue" style="color:#10b981">0</div>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-main">
+                                <span class="legend-dot" style="background:#ef4444"></span>
+                                <span>Sin Contrato</span>
+                            </div>
+                            <div class="legend-value" id="contractSinValue" style="color:#ef4444">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gráfica de Servicio -->
+                <div class="chart-card simple-donut">
+                    <h3><i class="fas fa-building"></i>Tipo de Servicios</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="serviceChart" width="400" height="300"></canvas>
+                    </div>
+                    <div class="chart-legend-custom">
+                        <div class="legend-item">
+                            <div class="legend-main">
+                                <span class="legend-dot" style="background:#3b82f6"></span>
+                                <span>Municipales</span>
+                            </div>
+                            <div class="legend-value" id="serviceMunicipalValue" style="color:#3b82f6">0</div>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-main">
+                                <span class="legend-dot" style="background:#f59e0b"></span>
+                                <span>Privados</span>
+                            </div>
+                            <div class="legend-value" id="servicePrivateValue" style="color:#f59e0b">0</div>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-main">
+                                <span class="legend-dot" style="background:#6b7280"></span>
+                                <span>Sin Servicio</span>
+                            </div>
+                            <div class="legend-value" id="serviceNoneValue" style="color:#6b7280">0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabla de Datos Ingresados -->
+            <div class="card">
+                <h2 class="card-title">
+                    <i class="fas fa-table"></i> Datos Registrados
+                    <div class="btn-group" style="margin-left: auto;">
+                        <button class="btn btn-danger" onclick="exportToPDF()" style="padding: 10px 18px; font-size: 0.9rem;">
+                            <i class="fas fa-file-pdf"></i> PDF
+                        </button>
+                        <button class="btn btn-outline" onclick="exportAnalysisCSV()" style="padding: 10px 18px; font-size: 0.9rem;">
+                            <i class="fas fa-file-csv"></i> CSV
+                        </button>
+                        <button class="btn btn-secondary" onclick="exportManualDataCSV()" style="padding: 10px 18px; font-size: 0.9rem;">
+                            <i class="fas fa-file-excel"></i> Excel
+                        </button>
+                    </div>
+                </h2>
+                <div class="table-wrapper">
+                    <table class="data-table" id="analysisTable">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Fecha</th>
+                                <th># Registro</th>
+                                <th>Ubicación</th>
+                                <th>Contrato</th>
+                                <th>Tipo</th>
+                            </tr>
+                        </thead>
+                        <tbody id="analysisTableBody">
+                            <tr>
+                                <td colspan="6" style="text-align: center; padding: 40px;">
+                                    No hay datos disponibles. Ingresa datos manualmente en la pestaña anterior.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Tab: Importar CSV -->
+        <div id="tab-import" class="tab-content">
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-file-upload"></i> Importar desde CSV</h2>
+                
+                <div class="instructions">
+                    <h4><i class="fas fa-lightbulb"></i> ¿Cómo obtener el CSV de Google Forms?</h4>
+                    <ol>
+                        <li>Abre tu formulario en Google Forms</li>
+                        <li>Ve a la pestaña <strong>Respuestas</strong></li>
+                        <li>Haz clic en el icono verde de <strong>Google Sheets</strong></li>
+                        <li>En la hoja de cálculo, ve a <strong>Archivo → Descargar → Valores separados por comas (.csv)</strong></li>
+                        <li>Arrastra o selecciona el archivo aquí</li>
+                    </ol>
+                </div>
+
+                <div class="file-upload-area" id="dropZone" onclick="document.getElementById('csvFile').click()">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <p><strong>Arrastra tu archivo CSV aquí</strong></p>
+                    <p>o haz clic para seleccionar</p>
+                    <input type="file" id="csvFile" class="file-input" accept=".csv" onchange="handleFileSelect(event)">
+                </div>
+
+                <div id="fileInfo" style="display: none; margin-top: 20px; padding: 15px; background: #f0fff4; border-radius: 10px;">
+                    <i class="fas fa-check-circle" style="color: #10b981;"></i>
+                    <span id="fileName"></span>
+                </div>
+                <div class="btn-group" style="margin-top: 15px;">
+                    <button class="btn btn-outline" onclick="clearImportedData()" style="border-color: #dc2626; color: #dc2626;">
+                        <i class="fas fa-trash"></i> Eliminar Datos Importados (CSV)
+                    </button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-database"></i> Datos Importados</h2>
+                <div id="importedDataContainer">
+                    <div class="empty-state">
+                        <i class="fas fa-file-csv"></i>
+                        <h3>No hay datos importados</h3>
+                        <p>Importa un archivo CSV para ver los datos aquí</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-content">
+            <div class="spinner"></div>
+            <p id="loadingText">Cargando...</p>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Script Modal -->
+    <div class="modal-overlay" id="scriptModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-code"></i> Código de Google Apps Script</h3>
+                <button class="modal-close" onclick="closeScriptModal()">&times;</button>
+            </div>
+            <div class="form-group">
+                <label>Copia este código en tu proyecto de Apps Script:</label>
+                <textarea id="scriptCode" readonly style="min-height: 400px; font-family: 'Courier New', monospace; font-size: 0.85rem; background: #1e293b; color: #e2e8f0;"></textarea>
+            </div>
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="copyScriptCode()">
+                    <i class="fas fa-copy"></i> Copiar Código
+                </button>
+                <button class="btn btn-outline" onclick="closeScriptModal()">
+                    <i class="fas fa-times"></i> Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // VARIABLES GLOBALES
+        // ============================================
+        let forms = [];
+        let currentData = [];
+        let manualData = [];
+        let editingManualId = null;
+        let charts = {};
+        let scriptUrl = '';
+
+        // plugin para dibujar total central en gráficos doughnut
+        Chart.register({
+            id: 'centerTotal',
+            beforeDraw: function(chart) {
+                if (chart.config.type !== 'doughnut') return;
+                const ctx = chart.ctx;
+                const width = chart.width;
+                const height = chart.height;
+                const data = chart.data.datasets[0].data;
+                const total = data.reduce((a,b)=>a+(Number(b)||0),0);
+                ctx.save();
+                ctx.font = '700 28px "Segoe UI", sans-serif';
+                ctx.fillStyle = '#1f2937';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(total.toString(), width/2, height/2);
+                ctx.restore();
+            }
+        });
+
+        // ============================================
+        // INICIALIZACIÓN
+        // ============================================
+        document.addEventListener('DOMContentLoaded', function() {
+            loadFromStorage();
+            const manualDate = document.getElementById('manualDate');
+            if (manualDate && !manualDate.value) {
+                manualDate.value = getCurrentDateISO();
+            }
+            const manualLocationInput = document.getElementById('manualLocation');
+            if (manualLocationInput) {
+                manualLocationInput.addEventListener('input', () => {
+                    if (!editingManualId) {
+                        refreshManualRecordNumberInput();
+                    }
+                });
+            }
+            refreshManualRecordNumberInput();
+            updateUI();
+            setupDragAndDrop();
+            attachTabListeners();
+            // Refrescar análisis siempre para evitar valores residuales en gráficas/filtros
+            updateAnalysis();
+        });
+
+        function attachTabListeners() {
+            console.log('[TAB] Iniciando attachTabListeners...');
+            const tabBtns = document.querySelectorAll('.tab-btn[data-tab]');
+            console.log('[TAB] Botones encontrados:', tabBtns.length);
+            
+            tabBtns.forEach((btn, index) => {
+                const tabName = btn.getAttribute('data-tab');
+                console.log(`[TAB] Botón ${index + 1}: ${tabName}`);
+                
+                btn.removeEventListener('click', btn._tabHandler);
+                const handler = () => {
+                    console.log(`[TAB] CLIC en botón: ${tabName}`);
+                    switchTab(tabName);
+                };
+                btn._tabHandler = handler;
+                btn.addEventListener('click', handler);
+                console.log(`[TAB] Event listener agregado a: ${tabName}`);
+            });
+            console.log('[TAB] attachTabListeners completado.');
+        }
+
+        // ============================================
+        // TABS
+        // ============================================
+        function switchTab(tabName) {
+            console.log('[SWITCH] Intentando cambiar a pestaña:', tabName);
+            
+            if (!tabName) {
+                console.error('[SWITCH] ERROR: tabName está vacío');
+                return;
+            }
+            
+            // Actualizar botones
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            const btn = document.querySelector(`.tab-btn[data-tab="${tabName}"]`);
+            if (btn) {
+                btn.classList.add('active');
+                console.log('[SWITCH] Botón activado:', tabName);
+            } else {
+                console.error('[SWITCH] ERROR: Botón no encontrado para:', tabName);
+            }
+
+            // Actualizar contenido
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            const tab = document.getElementById(`tab-${tabName}`);
+            if (tab) {
+                tab.classList.add('active');
+                console.log('[SWITCH] Pestaña activada:', `tab-${tabName}`);
+            } else {
+                console.error('[SWITCH] ERROR: Panel de contenido no encontrado para:', `tab-${tabName}`);
+            }
+
+            // Actualizar análisis si es la pestaña de datos
+            if (tabName === 'data') {
+                setTimeout(() => {
+                    console.log('[SWITCH] Actualizando análisis...');
+                    updateAnalysis();
+                }, 100);
+            }
+            
+            console.log('[SWITCH] Cambio a pestaña completado:', tabName);
+        }
+
+        // ============================================
+        // ALMACENAMIENTO LOCAL
+        // ============================================
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function sanitizePlainText(value, maxLength = 200) {
+            return String(value ?? '')
+                .replace(/[\u0000-\u001F\u007F]/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim()
+                .slice(0, maxLength);
+        }
+
+        function sanitizeIdentifier(value, prefix = 'id') {
+            const cleaned = String(value ?? '')
+                .replace(/[^a-zA-Z0-9_-]/g, '')
+                .slice(0, 80);
+            return cleaned || `${prefix}_${Date.now()}`;
+        }
+
+        function sanitizeHttpUrl(value) {
+            try {
+                const parsed = new URL(String(value ?? '').trim());
+                if (!['http:', 'https:'].includes(parsed.protocol)) return '';
+                return parsed.toString();
+            } catch (_) {
+                return '';
+            }
+        }
+
+        function isTrustedGoogleFormUrl(value) {
+            try {
+                const parsed = new URL(String(value ?? '').trim());
+                return parsed.protocol === 'https:' &&
+                    parsed.hostname === 'docs.google.com' &&
+                    parsed.pathname.includes('/forms/');
+            } catch (_) {
+                return false;
+            }
+        }
+
+        function sanitizeFormsData(data) {
+            if (!Array.isArray(data)) return [];
+            return data
+                .filter(form => form && typeof form === 'object')
+                .map((form, index) => {
+                    const safeUrl = sanitizeHttpUrl(form.url);
+                    return {
+                        id: sanitizeIdentifier(form.id ?? `form_${Date.now()}_${index}`, 'form'),
+                        name: sanitizePlainText(form.name || 'Formulario sin nombre', 120) || 'Formulario sin nombre',
+                        url: safeUrl,
+                        description: sanitizePlainText(form.description || 'Sin descripción', 240) || 'Sin descripción',
+                        createdDate: form.createdDate || new Date().toISOString(),
+                        lastModified: form.lastModified || new Date().toISOString(),
+                        responseCount: Number.isFinite(Number(form.responseCount)) ? Number(form.responseCount) : 0
+                    };
+                })
+                .filter(form => form.url);
+        }
+
+        function safeJsonParse(value, fallback) {
+            try {
+                return JSON.parse(value);
+            } catch (_) {
+                return fallback;
+            }
+        }
+
+        function loadFromStorage() {
+            const savedForms = localStorage.getItem('gf_forms');
+            const savedData = localStorage.getItem('gf_data');
+            const savedManualData = localStorage.getItem('gf_manual_data');
+            const savedScriptUrl = localStorage.getItem('gf_script_url');
+            let shouldPersistCleanup = false;
+
+            if (savedForms) {
+                const parsedForms = safeJsonParse(savedForms, []);
+                const cleanedForms = sanitizeFormsData(parsedForms);
+                forms = cleanedForms;
+                if (!Array.isArray(parsedForms) || cleanedForms.length !== parsedForms.length) {
+                    shouldPersistCleanup = true;
+                }
+            }
+            if (savedData) {
+                const parsedData = safeJsonParse(savedData, []);
+                const cleanedData = sanitizeImportedData(parsedData);
+                currentData = cleanedData;
+                if (Array.isArray(parsedData) && cleanedData.length !== parsedData.length) {
+                    shouldPersistCleanup = true;
+                }
+            }
+            if (savedManualData) {
+                const parsedManualData = safeJsonParse(savedManualData, []);
+                const cleanedManualData = sanitizeManualData(parsedManualData);
+                manualData = cleanedManualData;
+                if (Array.isArray(parsedManualData) && cleanedManualData.length === parsedManualData.length) {
+                    const wasChanged = parsedManualData.some((entry, index) => {
+                        const originalId = entry && entry.id != null ? String(entry.id) : '';
+                        return cleanedManualData[index].id !== originalId;
+                    });
+                    if (wasChanged) shouldPersistCleanup = true;
+                }
+            }
+            if (Array.isArray(currentData) && currentData.length > 0) {
+                const previousRecords = currentData.map(entry => String((entry && (entry.registro || entry.numeroCasa)) || ''));
+                normalizeImportedRecordNumbers();
+                const newRecords = currentData.map(entry => String((entry && (entry.registro || entry.numeroCasa)) || ''));
+                const renumbered = previousRecords.length === newRecords.length &&
+                    previousRecords.some((value, index) => value !== newRecords[index]);
+                if (renumbered) shouldPersistCleanup = true;
+            }
+            if (savedScriptUrl) {
+                const safeScriptUrl = sanitizeHttpUrl(savedScriptUrl);
+                scriptUrl = safeScriptUrl;
+                const urlInput = document.getElementById('appsScriptUrl');
+                if (urlInput) {
+                    urlInput.value = scriptUrl;
+                }
+                if (safeScriptUrl !== savedScriptUrl) shouldPersistCleanup = true;
+            }
+            if (shouldPersistCleanup) {
+                saveToStorage();
+            }
+            
+            displayManualData();
+        }
+
+        function saveToStorage() {
+            localStorage.setItem('gf_forms', JSON.stringify(forms));
+            localStorage.setItem('gf_data', JSON.stringify(currentData));
+            localStorage.setItem('gf_manual_data', JSON.stringify(manualData));
+            localStorage.setItem('gf_script_url', scriptUrl);
+        }
+
+        function hasMeaningfulAnalysisContent(entry) {
+            if (!entry || typeof entry !== 'object') return false;
+            const fields = [
+                entry.fecha,
+                entry.fechaFormato,
+                entry.registro,
+                entry.numeroCasa,
+                entry.ubicacion,
+                entry.comunidad,
+                entry.contrato,
+                entry.contratoBasura,
+                entry.tipo,
+                entry.tipoServicio,
+                entry.nombre
+            ];
+            return fields.some(value => String(value ?? '').trim() !== '');
+        }
+
+        function sanitizeImportedData(data) {
+            if (!Array.isArray(data)) return [];
+            return data.filter(entry =>
+                normalizeText(entry && entry.source) !== 'manual' &&
+                hasMeaningfulAnalysisContent(entry)
+            );
+        }
+
+        function sanitizeManualData(data) {
+            if (!Array.isArray(data)) return [];
+            return data
+                .filter(entry => entry && typeof entry === 'object' && hasMeaningfulAnalysisContent(entry))
+                .map((entry, index) => ({
+                    ...entry,
+                    id: entry.id != null && String(entry.id).trim()
+                        ? sanitizeIdentifier(String(entry.id), 'manual')
+                        : `manual_${Date.now()}_${index}`
+                }));
+        }
+
+        // ============================================
+        // GESTIÓN DE FORMULARIOS
+        // ============================================
+        function addForm() {
+            const name = document.getElementById('formName').value.trim();
+            const url = document.getElementById('formUrl').value.trim();
+            const description = document.getElementById('formDescription').value.trim();
+
+            if (!name || !url) {
+                showToast('Por favor completa el nombre y la URL del formulario', 'error');
+                return;
+            }
+
+            if (!isTrustedGoogleFormUrl(url)) {
+                showToast('Por favor ingresa una URL válida de Google Forms', 'error');
+                return;
+            }
+
+            const form = {
+                id: sanitizeIdentifier(Date.now().toString(), 'form'),
+                name: sanitizePlainText(name, 120),
+                url: sanitizeHttpUrl(url),
+                description: sanitizePlainText(description || 'Sin descripción', 240) || 'Sin descripción',
+                createdDate: new Date().toISOString(),
+                lastModified: new Date().toISOString(),
+                responseCount: 0
+            };
+
+            forms.push(form);
+            saveToStorage();
+            updateUI();
+            clearFormInputs();
+            showToast('Formulario agregado correctamente', 'success');
+        }
+
+        function deleteForm(id) {
+            if (confirm('¿Estás seguro de que quieres eliminar este formulario?')) {
+                forms = forms.filter(f => f.id !== id);
+                saveToStorage();
+                updateUI();
+                showToast('Formulario eliminado', 'success');
+            }
+        }
+
+        function clearFormInputs() {
+            document.getElementById('formName').value = '';
+            document.getElementById('formUrl').value = '';
+            document.getElementById('formDescription').value = '';
+        }
+
+        function clearAllForms() {
+            if (confirm('¿Estás seguro de que quieres eliminar TODOS los formularios?')) {
+                forms = [];
+                saveToStorage();
+                updateUI();
+                showToast('Todos los formularios han sido eliminados', 'success');
+            }
+        }
+
+        function clearAllStoredData() {
+            if (!confirm('¿Estás seguro de que quieres eliminar TODOS los datos (manuales e importados)? Esta acción no se puede deshacer.')) {
+                return;
+            }
+
+            manualData = [];
+            currentData = [];
+            editingManualId = null;
+
+            localStorage.removeItem('gf_data');
+            localStorage.removeItem('gf_manual_data');
+            saveToStorage();
+
+            clearManualForm();
+            displayManualData();
+            updateAnalysis();
+            refreshManualRecordNumberInput();
+            resetImportedDataUI();
+
+            showToast('Todos los datos fueron eliminados', 'success');
+        }
+
+        function resetImportedDataUI() {
+            const fileInfo = document.getElementById('fileInfo');
+            const fileName = document.getElementById('fileName');
+            const csvInput = document.getElementById('csvFile');
+            if (fileInfo) fileInfo.style.display = 'none';
+            if (fileName) fileName.textContent = '';
+            if (csvInput) csvInput.value = '';
+
+            const importedContainer = document.getElementById('importedDataContainer');
+            if (importedContainer) {
+                importedContainer.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-file-csv"></i>
+                        <h3>No hay datos importados</h3>
+                        <p>Importa un archivo CSV para ver los datos aquí</p>
+                    </div>
+                `;
+            }
+        }
+
+        function clearImportedData() {
+            if (!Array.isArray(currentData) || currentData.length === 0) {
+                showToast('No hay datos importados para eliminar', 'info');
+                return;
+            }
+            if (!confirm('¿Estás seguro de que quieres eliminar todos los datos importados por CSV?')) {
+                return;
+            }
+
+            currentData = [];
+            localStorage.removeItem('gf_data');
+            saveToStorage();
+            resetImportedDataUI();
+            updateAnalysis();
+            showToast('Datos importados eliminados', 'success');
+        }
+
+        function openForm(url) {
+            const safeUrl = sanitizeHttpUrl(url);
+            if (!safeUrl) {
+                showToast('URL de formulario inválida', 'error');
+                return;
+            }
+            const opened = window.open(safeUrl, '_blank', 'noopener,noreferrer');
+            if (opened) opened.opener = null;
+        }
+
+        // ============================================
+        // DATOS DE EJEMPLO
+        // ============================================
+        function loadSampleData() {
+            const sampleForms = [
+                {
+                    id: '1',
+                    name: 'Encuesta de Satisfacción del Cliente',
+                    url: 'https://docs.google.com/forms/d/e/sample1/viewform',
+                    description: 'Evalúa la satisfacción de nuestros clientes',
+                    createdDate: new Date(Date.now() - 86400000).toISOString(),
+                    lastModified: new Date(Date.now() - 86400000).toISOString(),
+                    responseCount: 45
+                },
+                {
+                    id: '2',
+                    name: 'Formulario de Registro de Eventos',
+                    url: 'https://docs.google.com/forms/d/e/sample2/viewform',
+                    description: 'Registro para participantes del evento anual',
+                    createdDate: new Date(Date.now() - 172800000).toISOString(),
+                    lastModified: new Date(Date.now() - 172800000).toISOString(),
+                    responseCount: 128
+                },
+                {
+                    id: '3',
+                    name: 'Evaluación de Desempeño',
+                    url: 'https://docs.google.com/forms/d/e/sample3/viewform',
+                    description: 'Evaluación trimestral del equipo',
+                    createdDate: new Date().toISOString(),
+                    lastModified: new Date().toISOString(),
+                    responseCount: 23
+                }
+            ];
+
+            // Datos de ejemplo para análisis (contrato/servicio)
+            const sampleAnalysisData = [
+                {
+                    id: 'm1', nombre: 'Juan Pérez', comunidad: 'A', numeroCasa: '1',
+                    contratoBasura: 'Sí', tipoServicio: 'Municipal', notas: '',
+                    fechaHora: new Date().toISOString(), fechaFormato: new Date().toLocaleString('es-ES'), source: 'sample'
+                },
+                {
+                    id: 'm2', nombre: 'María López', comunidad: 'B', numeroCasa: '2',
+                    contratoBasura: 'Sí', tipoServicio: 'Municipal', notas: '',
+                    fechaHora: new Date().toISOString(), fechaFormato: new Date().toLocaleString('es-ES'), source: 'sample'
+                },
+                {
+                    id: 'm3', nombre: 'Carlos Ruiz', comunidad: 'C', numeroCasa: '3',
+                    contratoBasura: 'Sí', tipoServicio: 'Privado', notas: '',
+                    fechaHora: new Date().toISOString(), fechaFormato: new Date().toLocaleString('es-ES'), source: 'sample'
+                },
+                {
+                    id: 'm4', nombre: 'Ana Gómez', comunidad: 'D', numeroCasa: '4',
+                    contratoBasura: 'No', tipoServicio: 'Privado', notas: '',
+                    fechaHora: new Date().toISOString(), fechaFormato: new Date().toLocaleString('es-ES'), source: 'sample'
+                }
+            ];
+
+            // asignar datos
+            manualData = sampleAnalysisData.slice();
+            currentData = sampleAnalysisData.slice();
+
+            forms = sampleForms;
+            saveToStorage();
+            updateUI();
+            updateAnalysis();
+            showToast('Datos de ejemplo cargados correctamente', 'success');
+        }
+
+        function generateSampleResponseData() {
+            const data = [];
+            const questions = ['Satisfacción General', 'Calidad del Servicio', 'Tiempo de Respuesta', 'Recomendación'];
+            
+            for (let i = 0; i < 50; i++) {
+                const row = {
+                    'Marca temporal': new Date(Date.now() - Math.random() * 30 * 24 * 60 * 60 * 1000).toISOString(),
+                    'Nombre': `Usuario ${i + 1}`,
+                    'Email': `usuario${i + 1}@ejemplo.com`
+                };
+                
+                questions.forEach(q => {
+                    row[q] = Math.floor(Math.random() * 5) + 1;
+                });
+                
+                data.push(row);
+            }
+            
+            return data;
+        }
+
+        // ============================================
+        // IMPORTAR CSV
+        // ============================================
+        function setupDragAndDrop() {
+            const dropZone = document.getElementById('dropZone');
+
+            dropZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropZone.classList.add('dragover');
+            });
+
+            dropZone.addEventListener('dragleave', () => {
+                dropZone.classList.remove('dragover');
+            });
+
+            dropZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropZone.classList.remove('dragover');
+                
+                const files = e.dataTransfer.files;
+                if (files.length > 0 && files[0].name.toLowerCase().endsWith('.csv')) {
+                    processCSVFile(files[0]);
+                } else {
+                    showToast('Por favor arrastra un archivo CSV válido', 'error');
+                }
+            });
+        }
+
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                processCSVFile(file);
+            }
+        }
+
+        function processCSVFile(file) {
+            showLoading('Procesando archivo CSV...');
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = parseCSV(e.target.result);
+                    const previousImported = Array.isArray(currentData) ? currentData : [];
+                    currentData = [...previousImported, ...data];
+                    normalizeImportedRecordNumbers();
+                    saveToStorage();
+                    const importedWithUniqueRecords = data;
+                    
+                    document.getElementById('fileName').textContent = `${file.name} (${importedWithUniqueRecords.length} nuevos, ${currentData.length} total importados)`;
+                    document.getElementById('fileInfo').style.display = 'block';
+                    
+                    updateAnalysis();
+                    showLoading(false);
+                    showToast(`CSV importado: ${importedWithUniqueRecords.length} nuevos (${currentData.length} acumulados)`, 'success');
+                    
+                    // Cambiar a pestaña de análisis
+                    setTimeout(() => {
+                        document.querySelector('.tab-btn:nth-child(3)').click();
+                    }, 500);
+                    
+                } catch (error) {
+                    showLoading(false);
+                    showToast('Error al procesar el CSV: ' + error.message, 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function parseCSV(csvText) {
+            const lines = csvText.split('\n').filter(line => line.trim());
+            if (lines.length < 2) throw new Error('El archivo CSV está vacío');
+
+            // Detectar delimitador
+            const firstLine = lines[0];
+            const delimiter = firstLine.includes('\t') ? '\t' : 
+                             firstLine.includes(';') ? ';' : ',';
+            
+            const headers = parseCSVLine(firstLine, delimiter);
+            const data = [];
+
+            for (let i = 1; i < lines.length; i++) {
+                const values = parseCSVLine(lines[i], delimiter);
+                if (values.length === headers.length) {
+                    const row = {};
+                    headers.forEach((header, index) => {
+                        row[header] = values[index] || '';
+                    });
+                    data.push(normalizeImportedRow(row, i - 1));
+                }
+            }
+
+            return data;
+        }
+
+        function parseCSVLine(line, delimiter) {
+            const result = [];
+            let current = '';
+            let inQuotes = false;
+
+            for (let i = 0; i < line.length; i++) {
+                const char = line[i];
+                const nextChar = line[i + 1];
+
+                if (char === '"') {
+                    if (inQuotes && nextChar === '"') {
+                        current += '"';
+                        i++;
+                    } else {
+                        inQuotes = !inQuotes;
+                    }
+                } else if (char === delimiter && !inQuotes) {
+                    result.push(current.trim());
+                    current = '';
+                } else {
+                    current += char;
+                }
+            }
+            result.push(current.trim());
+            return result;
+        }
+
+        function extractPositiveRecordNumber(value) {
+            const numericValue = parseInt(String(value ?? '').replace(/[^\d]/g, ''), 10);
+            if (Number.isNaN(numericValue) || numericValue <= 0) return null;
+            return numericValue;
+        }
+
+        function getCommunityRecordKeyFromValue(value) {
+            return normalizeCommunityKey((value || 'Sin Comunidad').toString().trim() || 'Sin Comunidad');
+        }
+
+        function getCommunityRecordKey(entry) {
+            return getCommunityRecordKeyFromValue(getCommunityName(entry));
+        }
+
+        function collectUsedRecordNumbers(options = {}) {
+            const includeManual = options.includeManual !== false;
+            const includeImported = options.includeImported !== false;
+            const excludeManualId = options.excludeManualId ? String(options.excludeManualId) : '';
+            const communityKey = options.communityKey || '';
+            const usedNumbers = new Set();
+
+            if (includeManual && Array.isArray(manualData)) {
+                manualData.forEach(entry => {
+                    if (!entry || typeof entry !== 'object') return;
+                    if (excludeManualId && String(entry.id || '') === excludeManualId) return;
+                    if (communityKey && getCommunityRecordKey(entry) !== communityKey) return;
+                    const numericValue = extractPositiveRecordNumber(entry.registro || entry.numeroCasa);
+                    if (numericValue) usedNumbers.add(numericValue);
+                });
+            }
+
+            if (includeImported && Array.isArray(currentData)) {
+                currentData.forEach(entry => {
+                    if (!entry || typeof entry !== 'object') return;
+                    if (communityKey && getCommunityRecordKey(entry) !== communityKey) return;
+                    const numericValue = extractPositiveRecordNumber(entry.registro || entry.numeroCasa);
+                    if (numericValue) usedNumbers.add(numericValue);
+                });
+            }
+
+            return usedNumbers;
+        }
+
+        function getNextAvailableRecordNumber(options = {}) {
+            const usedNumbers = collectUsedRecordNumbers(options);
+            let nextNumber = 1;
+            while (usedNumbers.has(nextNumber)) {
+                nextNumber++;
+            }
+            return nextNumber;
+        }
+
+        function assignSequentialRecordNumbers(entries, usedNumbers = new Set()) {
+            if (!Array.isArray(entries)) return [];
+            let nextNumber = 1;
+
+            const getNextUnique = () => {
+                while (usedNumbers.has(nextNumber)) {
+                    nextNumber++;
+                }
+                const value = nextNumber;
+                usedNumbers.add(value);
+                nextNumber++;
+                return value;
+            };
+
+            return entries.map(entry => {
+                const recordNumber = String(getNextUnique());
+                return {
+                    ...entry,
+                    registro: recordNumber,
+                    numeroCasa: recordNumber
+                };
+            });
+        }
+
+        function normalizeImportedRecordNumbers() {
+            const importedEntries = Array.isArray(currentData) ? currentData : [];
+            const usedByCommunity = new Map();
+
+            const registerUsed = entry => {
+                if (!entry || typeof entry !== 'object') return;
+                const key = getCommunityRecordKey(entry);
+                if (!usedByCommunity.has(key)) usedByCommunity.set(key, new Set());
+                const numericValue = extractPositiveRecordNumber(entry.registro || entry.numeroCasa);
+                if (numericValue) usedByCommunity.get(key).add(numericValue);
+            };
+
+            if (Array.isArray(manualData)) {
+                manualData.forEach(registerUsed);
+            }
+
+            currentData = importedEntries.map(entry => {
+                const key = getCommunityRecordKey(entry);
+                if (!usedByCommunity.has(key)) usedByCommunity.set(key, new Set());
+                const usedNumbers = usedByCommunity.get(key);
+                let nextNumber = 1;
+                while (usedNumbers.has(nextNumber)) {
+                    nextNumber++;
+                }
+                usedNumbers.add(nextNumber);
+                const recordNumber = String(nextNumber);
+                return {
+                    ...entry,
+                    registro: recordNumber,
+                    numeroCasa: recordNumber
+                };
+            });
+        }
+
+        function normalizeText(value) {
+            return (value || '')
+                .toString()
+                .trim()
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '');
+        }
+
+        function getNormalizedRowValue(row, aliases = []) {
+            if (!row || aliases.length === 0) return '';
+            const normalizedMap = {};
+            Object.keys(row).forEach(key => {
+                normalizedMap[normalizeText(key)] = row[key];
+            });
+            for (let i = 0; i < aliases.length; i++) {
+                const normalizedAlias = normalizeText(aliases[i]);
+                if (Object.prototype.hasOwnProperty.call(normalizedMap, normalizedAlias)) {
+                    const value = normalizedMap[normalizedAlias];
+                    if (value !== undefined && value !== null && String(value).trim() !== '') {
+                        return String(value).trim();
+                    }
+                }
+            }
+            return '';
+        }
+
+        function getRowValueByKeywords(row, keywordGroups = []) {
+            if (!row || !Array.isArray(keywordGroups) || keywordGroups.length === 0) return '';
+
+            const entries = Object.entries(row).map(([key, value]) => ({
+                keyNormalized: normalizeText(key),
+                value
+            }));
+
+            for (let i = 0; i < keywordGroups.length; i++) {
+                const keywords = keywordGroups[i];
+                const match = entries.find(item => keywords.every(k => item.keyNormalized.includes(normalizeText(k))));
+                if (match && match.value !== undefined && match.value !== null && String(match.value).trim() !== '') {
+                    return String(match.value).trim();
+                }
+            }
+
+            return '';
+        }
+
+        function normalizeImportedRow(row, index = 0) {
+            const fecha = getNormalizedRowValue(row, ['fecha', 'marca temporal', 'timestamp', 'fecha y hora', 'fecha hora']) ||
+                getRowValueByKeywords(row, [['fecha'], ['marca', 'temporal'], ['timestamp'], ['hora']]);
+            const registro = getNormalizedRowValue(row, ['# registro', 'registro', 'numero de registro', 'numero registro', 'numero de casa', 'numero casa', 'casa']) ||
+                getRowValueByKeywords(row, [['registro'], ['numero', 'registro'], ['numero', 'casa'], ['vivienda'], ['hogar']]);
+            const comunidad = getNormalizedRowValue(row, ['comunidad', 'ubicacion', 'ubicacion/corregimiento', 'sector', 'barrio', 'lugar']) ||
+                getRowValueByKeywords(row, [['comunidad'], ['ubicacion'], ['corregimiento'], ['sector'], ['barrio'], ['barriada'], ['direccion']]);
+            const contrato = getNormalizedRowValue(row, ['contrato basura', 'contrato', 'tiene contrato', 'contrato de basura']) ||
+                getRowValueByKeywords(row, [['contrato'], ['tiene', 'contrato'], ['contrato', 'basura'], ['aseo']]);
+            const tipo = getNormalizedRowValue(row, ['tipo servicio', 'tipo de servicio', 'tipo', 'servicio', 'servicio de recoleccion', 'recoleccion']) ||
+                getRowValueByKeywords(row, [['tipo', 'servicio'], ['servicio', 'recoleccion'], ['quien', 'recoge'], ['recoleccion'], ['servicio']]);
+
+            return {
+                ...row,
+                id: sanitizeIdentifier(row.id || `csv-${Date.now()}-${index}`, 'csv'),
+                fecha: row.fecha || fecha,
+                fechaFormato: row.fechaFormato || formatDateValue(row.fecha || fecha),
+                registro: row.registro || row.numeroCasa || registro,
+                numeroCasa: row.numeroCasa || row.registro || registro,
+                ubicacion: row.ubicacion || row.comunidad || comunidad,
+                comunidad: row.comunidad || row.ubicacion || comunidad,
+                contrato: row.contrato || row.contratoBasura || contrato,
+                contratoBasura: row.contratoBasura || row.contrato || contrato,
+                tipo: row.tipo || row.tipoServicio || tipo,
+                tipoServicio: row.tipoServicio || row.tipo || tipo,
+                source: row.source || 'csv'
+            };
+        }
+
+        function getContractStatus(value) {
+            const normalized = normalizeText(value);
+            if (!normalized) return 'No';
+            const yesValues = ['si', 'yes', 'true', '1', 'con contrato', 'tiene contrato', 'activo'];
+            const noValues = ['no', 'false', '0', 'sin contrato', 'no tiene', 'inactivo'];
+            if (yesValues.includes(normalized)) return 'Si';
+            if (noValues.includes(normalized)) return 'No';
+            return normalized.includes('si') || normalized.includes('contrato') ? 'Si' : 'No';
+        }
+
+        function getServiceType(value) {
+            const normalized = normalizeText(value);
+            if (!normalized || normalized === 'sin servicio' || normalized === 'ninguno' || normalized === 'no tiene') {
+                return 'Sin Servicio';
+            }
+            if (normalized === 'municipal') return 'Municipal';
+            return 'Privado';
+        }
+
+        // datos para análisis (combina importados + manuales)
+        function getAnalysisData() {
+            const importedData = sanitizeImportedData(currentData);
+            const manualEntries = sanitizeManualData(manualData);
+            return [...importedData, ...manualEntries];
+        }
+
+        function sortEntriesByRecordNumber(data = []) {
+            if (!Array.isArray(data)) return [];
+            return data
+                .map((entry, index) => ({ entry, index }))
+                .sort((a, b) => {
+                    const aNumber = extractPositiveRecordNumber(a.entry && (a.entry.registro || a.entry.numeroCasa));
+                    const bNumber = extractPositiveRecordNumber(b.entry && (b.entry.registro || b.entry.numeroCasa));
+
+                    const aHasNumber = aNumber !== null;
+                    const bHasNumber = bNumber !== null;
+                    if (aHasNumber && bHasNumber && aNumber !== bNumber) return aNumber - bNumber;
+                    if (aHasNumber && !bHasNumber) return -1;
+                    if (!aHasNumber && bHasNumber) return 1;
+
+                    // Mantener orden estable cuando no hay número comparable
+                    return a.index - b.index;
+                })
+                .map(item => item.entry);
+        }
+
+        function getCommunityName(entry) {
+            if (!entry || typeof entry !== 'object') return 'Sin Comunidad';
+            const rawCommunity = (entry.comunidad ?? entry.ubicacion ?? entry.location ?? '').toString().trim();
+            return rawCommunity || 'Sin Comunidad';
+        }
+
+        function normalizeCommunityKey(value) {
+            const cleaned = (value || '')
+                .toString()
+                .trim()
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/([a-z])([0-9])/g, '$1 $2')
+                .replace(/([0-9])([a-z])/g, '$1 $2')
+                .replace(/[^a-z0-9]+/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+
+            return cleaned || 'sin comunidad';
+        }
+
+        function getCommunityDisplayName(key, variants = {}) {
+            if (key === 'sin comunidad') return 'Sin Comunidad';
+
+            const labels = Object.keys(variants);
+            if (labels.length > 0) {
+                labels.sort((a, b) => {
+                    const byCount = (variants[b] || 0) - (variants[a] || 0);
+                    if (byCount !== 0) return byCount;
+                    return a.localeCompare(b, 'es');
+                });
+                return labels[0];
+            }
+
+            return key
+                .split(' ')
+                .map(part => (/^\d+$/.test(part) ? part : part.charAt(0).toUpperCase() + part.slice(1)))
+                .join(' ');
+        }
+
+        function populateCommunityFilter(data) {
+            const select = document.getElementById('communityFilter');
+            if (!select) return;
+
+            const previousValue = select.value || 'all';
+            const groups = {};
+
+            data.forEach(entry => {
+                const rawCommunity = getCommunityName(entry).replace(/\s+/g, ' ').trim();
+                const key = normalizeCommunityKey(rawCommunity);
+                if (!groups[key]) {
+                    groups[key] = {
+                        count: 0,
+                        variants: {}
+                    };
+                }
+                groups[key].count += 1;
+                if (rawCommunity) {
+                    groups[key].variants[rawCommunity] = (groups[key].variants[rawCommunity] || 0) + 1;
+                }
+            });
+
+            const communities = Object.keys(groups).sort((a, b) => {
+                const labelA = getCommunityDisplayName(a, groups[a].variants);
+                const labelB = getCommunityDisplayName(b, groups[b].variants);
+                return labelA.localeCompare(labelB, 'es');
+            });
+            select.innerHTML = '';
+
+            const allOption = document.createElement('option');
+            allOption.value = 'all';
+            allOption.textContent = `Todas las Comunidades (${data.length} respuestas)`;
+            select.appendChild(allOption);
+
+            communities.forEach(community => {
+                const displayName = getCommunityDisplayName(community, groups[community].variants);
+                const option = document.createElement('option');
+                option.value = community;
+                option.textContent = `${displayName} (${groups[community].count} respuestas)`;
+                option.dataset.label = displayName;
+                select.appendChild(option);
+            });
+
+            const hasPreviousOption = Array.from(select.options).some(opt => opt.value === previousValue);
+            select.value = hasPreviousOption ? previousValue : 'all';
+        }
+
+        function getFilteredAnalysisData() {
+            const data = getAnalysisData();
+            const select = document.getElementById('communityFilter');
+            if (!select || select.value === 'all') return sortEntriesByRecordNumber(data);
+
+            const filtered = data.filter(entry => normalizeCommunityKey(getCommunityName(entry)) === select.value);
+            return sortEntriesByRecordNumber(filtered);
+        }
+
+        function updateAnalysisHeader() {
+            const select = document.getElementById('communityFilter');
+            const titleEl = document.getElementById('analysisMainTitle');
+            const subtitleEl = document.getElementById('analysisMainSubtitle');
+            if (!select || !titleEl || !subtitleEl) return;
+
+            if (select.value === 'all') {
+                titleEl.textContent = 'Corregimiento El Empalme';
+                subtitleEl.textContent = 'Estadísticas Generales';
+                return;
+            }
+
+            const selectedOption = select.options[select.selectedIndex];
+            titleEl.textContent = (selectedOption && selectedOption.dataset && selectedOption.dataset.label) || select.value;
+            subtitleEl.textContent = 'Estadísticas de la Comunidad';
+        }
+
+// ============================================
+        // ANÁLISIS Y GRÁFICOS
+        // ============================================
+        function updateAnalysis() {
+            console.log('[ANALYSIS] Iniciando updateAnalysis...');
+            const analysisData = getAnalysisData();
+            populateCommunityFilter(analysisData);
+            const filteredData = getFilteredAnalysisData();
+            updateAnalysisHeader();
+            console.log('[ANALYSIS] Total datos:', analysisData.length);
+            console.log('[ANALYSIS] Total filtrado:', filteredData.length);
+            
+            const totalHousesEl = document.getElementById('totalHouses');
+            if (totalHousesEl) {
+                totalHousesEl.textContent = filteredData.length;
+            }
+
+            updateAnalysisTable(filteredData);
+
+            if (filteredData.length > 0) {
+                console.log('[ANALYSIS] Dibujando graficas...');
+                updateContractChart(filteredData);
+                updateServiceChart(filteredData);
+            } else {
+                console.log('[ANALYSIS] Sin datos');
+                updateContractChart(filteredData);
+                updateServiceChart(filteredData);
+            }
+        }
+
+        function buildCommunitySummaryRows(data = getFilteredAnalysisData()) {
+            const groups = {};
+            data.forEach(entry => {
+                const rawCommunity = getCommunityName(entry).replace(/\s+/g, ' ').trim();
+                const key = normalizeCommunityKey(rawCommunity);
+                if (!groups[key]) {
+                    groups[key] = {
+                        label: 'Sin Comunidad',
+                        variants: {},
+                        conContrato: 0,
+                        sinContrato: 0,
+                        municipal: 0,
+                        privado: 0,
+                        sinServicio: 0,
+                        total: 0
+                    };
+                }
+
+                if (rawCommunity) {
+                    groups[key].variants[rawCommunity] = (groups[key].variants[rawCommunity] || 0) + 1;
+                }
+
+                groups[key].total += 1;
+
+                const contractStatus = getContractStatus(entry.contratoBasura || entry.contrato);
+                if (contractStatus === 'Si') {
+                    groups[key].conContrato += 1;
+                } else {
+                    groups[key].sinContrato += 1;
+                }
+
+                const serviceType = getServiceType(entry.tipoServicio || entry.tipo);
+                if (serviceType === 'Municipal') {
+                    groups[key].municipal += 1;
+                } else if (serviceType === 'Sin Servicio') {
+                    groups[key].sinServicio += 1;
+                } else {
+                    groups[key].privado += 1;
+                }
+            });
+
+            return Object.keys(groups)
+                .map(key => {
+                    const item = groups[key];
+                    item.label = getCommunityDisplayName(key, item.variants);
+                    return item;
+                })
+                .sort((a, b) => a.label.localeCompare(b.label, 'es'));
+        }
+
+        function updateAnalysisTable(data = getFilteredAnalysisData()) {
+            const tbody = document.getElementById('analysisTableBody');
+            
+            if (!data || data.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 40px;">
+                            No hay datos disponibles. Ingresa datos manualmente en la pestaña anterior.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = data.map((entry, index) => {
+                const contractStatus = getContractStatus(entry.contratoBasura);
+                const serviceType = getServiceType(entry.tipoServicio);
+                const displayDate = escapeHtml(formatDateForExcel(entry.fecha || entry.fechaFormato || entry.fechaHora || '') || '-');
+                const displayRecord = escapeHtml(String(index + 1));
+                const displayLocation = escapeHtml(entry.ubicacion || entry.comunidad || '-');
+                const safeContractStatus = escapeHtml(contractStatus);
+                const safeServiceType = escapeHtml(serviceType);
+
+                return `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td>${displayDate}</td>
+                    <td>${displayRecord}</td>
+                    <td>${displayLocation}</td>
+                    <td><span class="badge ${contractStatus === 'Si' ? 'badge-success' : 'badge-warning'}">${safeContractStatus}</span></td>
+                    <td><span class="badge badge-info">${safeServiceType}</span></td>
+                </tr>
+            `;
+            }).join('');
+        }
+                function updateContractChart(data = getFilteredAnalysisData()) {
+            const contractEl = document.getElementById('contractChart');
+            if (!contractEl) return;
+
+            // Contar contratos Si/No
+            const contractCounts = {
+                'Con Contrato': 0,
+                'Sin Contrato': 0
+            };
+
+            data.forEach(entry => {
+                if (getContractStatus(entry.contratoBasura) === 'Si') {
+                    contractCounts['Con Contrato']++;
+                } else {
+                    contractCounts['Sin Contrato']++;
+                }
+            });
+
+            const contractConValue = document.getElementById('contractConValue');
+            const contractSinValue = document.getElementById('contractSinValue');
+            if (contractConValue) contractConValue.textContent = contractCounts['Con Contrato'];
+            if (contractSinValue) contractSinValue.textContent = contractCounts['Sin Contrato'];
+
+            // Destruir gráfico anterior si existe
+            if (charts.contract) {
+                charts.contract.destroy();
+            }
+
+            // Crear nuevo gráfico
+            charts.contract = new Chart(contractEl, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(contractCounts),
+                    datasets: [{
+                        data: Object.values(contractCounts),
+                        backgroundColor: ['#10b981', '#ef4444'],
+                        borderColor: '#fff',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '56%',
+                    animation: {
+                        duration: 700,
+                        easing: 'easeOutQuart'
+                    },
+                    elements: {
+                        arc: {
+                            borderRadius: 5
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const value = context.parsed || 0;
+                                    const total = context.dataset.data.reduce((a,b) => a+(Number(b)||0), 0);
+                                    const percent = total > 0 ? Math.round((value/total)*100) : 0;
+                                    return value + ' (' + percent + '%)';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+                function updateServiceChart(data = getFilteredAnalysisData()) {
+            const serviceEl = document.getElementById('serviceChart');
+            if (!serviceEl) return;
+
+            // Contar servicios
+            const serviceCounts = {
+                'Contratos Municipales': 0,
+                'Contratos Privados': 0,
+                'Sin Servicio': 0
+            };
+
+            data.forEach(entry => {
+                const serviceType = getServiceType(entry.tipoServicio);
+                if (serviceType === 'Municipal') {
+                    serviceCounts['Contratos Municipales']++;
+                } else if (serviceType === 'Sin Servicio') {
+                    serviceCounts['Sin Servicio']++;
+                } else {
+                    serviceCounts['Contratos Privados']++;
+                }
+            });
+
+            const serviceMunicipalValue = document.getElementById('serviceMunicipalValue');
+            const servicePrivateValue = document.getElementById('servicePrivateValue');
+            const serviceNoneValue = document.getElementById('serviceNoneValue');
+            if (serviceMunicipalValue) serviceMunicipalValue.textContent = serviceCounts['Contratos Municipales'];
+            if (servicePrivateValue) servicePrivateValue.textContent = serviceCounts['Contratos Privados'];
+            if (serviceNoneValue) serviceNoneValue.textContent = serviceCounts['Sin Servicio'];
+
+            // Destruir gráfico anterior si existe
+            if (charts.service) {
+                charts.service.destroy();
+            }
+
+            // Crear nuevo gráfico
+            charts.service = new Chart(serviceEl, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Municipales', 'Privados', 'Sin Servicio'],
+                    datasets: [{
+                        data: [serviceCounts['Contratos Municipales'], serviceCounts['Contratos Privados'], serviceCounts['Sin Servicio']],
+                        backgroundColor: ['#3b82f6', '#f59e0b', '#6b7280'],
+                        borderColor: '#fff',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '56%',
+                    animation: {
+                        duration: 700,
+                        easing: 'easeOutQuart'
+                    },
+                    elements: {
+                        arc: {
+                            borderRadius: 5
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const value = context.parsed || 0;
+                                    const total = context.dataset.data.reduce((a,b) => a+(Number(b)||0), 0);
+                                    const percent = total > 0 ? Math.round((value/total)*100) : 0;
+                                    return value + ' (' + percent + '%)';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        function exportManualDataCSV() {
+            const analysisData = getFilteredAnalysisData();
+            if (!analysisData || analysisData.length === 0) {
+                showToast('No hay datos para exportar', 'error');
+                return;
+            }
+
+            const detailHeaders = [
+                'Fecha',
+                'Columna 1',
+                '¿ Nombre de la comunidad ?',
+                '¿Tiene contrato de basura?',
+                '¿El contrato es municipal, privado o sin servicio?'
+            ];
+            const detailRows = analysisData.map(entry => {
+                const rawDate = entry.fecha || entry.timestamp || entry.createdAt || entry.createdDate || entry.fechaHora || '';
+                const exportDate = formatDateForExcel(rawDate);
+                const contractStatus = getContractStatus(entry.contratoBasura || entry.contrato);
+                const serviceType = getServiceType(entry.tipoServicio || entry.tipo);
+                const serviceValue = serviceType === 'Sin Servicio' ? 'Sin servicio' : serviceType;
+                return [
+                    exportDate,
+                    '',
+                    entry.comunidad || entry.ubicacion || '',
+                    contractStatus,
+                    serviceValue
+                ];
+            });
+
+            const summaryHeaders = ['Comunidad', 'Total Personas', 'Con Contrato', 'Sin Contrato', 'Municipal', 'Privado', 'Sin servicio'];
+            const summaryRows = buildCommunitySummaryRows(analysisData).map(item => [
+                item.label,
+                item.total,
+                item.conContrato,
+                item.sinContrato,
+                item.municipal,
+                item.privado,
+                item.sinServicio
+            ]);
+
+            const exportWorkbook = () => {
+                const workbook = XLSX.utils.book_new();
+
+                const detailSheet = XLSX.utils.aoa_to_sheet([detailHeaders, ...detailRows]);
+                detailSheet['!cols'] = [{ wch: 12 }, { wch: 14 }, { wch: 28 }, { wch: 22 }, { wch: 40 }];
+                XLSX.utils.book_append_sheet(workbook, detailSheet, 'Detalle');
+
+                const summarySheet = XLSX.utils.aoa_to_sheet([summaryHeaders, ...summaryRows]);
+                summarySheet['!cols'] = [{ wch: 24 }, { wch: 16 }, { wch: 14 }, { wch: 14 }, { wch: 12 }, { wch: 12 }, { wch: 12 }];
+                XLSX.utils.book_append_sheet(workbook, summarySheet, 'Resumen');
+
+                XLSX.writeFile(workbook, `datos_manuales_${getDateString()}.xlsx`);
+                showToast('Excel exportado con hojas Detalle y Resumen', 'success');
+            };
+
+            if (typeof XLSX === 'undefined') {
+                showLoading(true, 'Preparando exportación a Excel...');
+                const script = document.createElement('script');
+                script.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+                script.onload = () => {
+                    showLoading(false);
+                    exportWorkbook();
+                };
+                script.onerror = () => {
+                    showLoading(false);
+                    showToast('No se pudo cargar la librería de Excel', 'error');
+                };
+                document.head.appendChild(script);
+                return;
+            }
+
+            exportWorkbook();
+        }
+
+        function exportAnalysisCSV() {
+            const analysisData = getFilteredAnalysisData();
+            if (!analysisData || analysisData.length === 0) {
+                showToast('No hay datos para exportar', 'error');
+                return;
+            }
+
+            const headers = ['#', 'Fecha', '# Registro', 'Ubicación', 'Contrato', 'Tipo'];
+            let csv = '\ufeff' + headers.join(',') + '\n';
+
+            analysisData.forEach((entry, index) => {
+                const rawDate = entry.fecha || entry.timestamp || entry.createdAt || entry.createdDate || entry.fechaHora || '';
+                const displayDate = formatDateForExcel(rawDate);
+                const displayRecord = String(index + 1);
+                const displayLocation = entry.ubicacion || entry.comunidad || '';
+                const contractStatus = getContractStatus(entry.contratoBasura || entry.contrato);
+                const serviceType = getServiceType(entry.tipoServicio || entry.tipo);
+                const serviceValue = serviceType === 'Sin Servicio' ? 'Sin servicio' : serviceType;
+
+                const row = [
+                    index + 1,
+                    displayDate,
+                    displayRecord,
+                    displayLocation,
+                    contractStatus,
+                    serviceValue
+                ];
+
+                csv += row
+                    .map(value => `"${String(value ?? '').replace(/"/g, '""')}"`)
+                    .join(',') + '\n';
+            });
+
+            downloadFile(csv, 'text/csv', `analisis_${getDateString()}.csv`);
+            showToast('CSV del análisis descargado correctamente', 'success');
+        }
+
+        // ============================================
+        // EXPORTAR DATOS
+        // ============================================
+        function exportToExcel() {
+            if (!currentData || currentData.length === 0) {
+                showToast('No hay datos para exportar', 'error');
+                return;
+            }
+
+            const headers = Object.keys(currentData[0]);
+            let csv = '\ufeff'; // BOM para UTF-8
+            csv += headers.join(',') + '\n';
+
+            currentData.forEach(row => {
+                const values = headers.map(h => {
+                    const val = row[h] || '';
+                    return `"${val.toString().replace(/"/g, '""')}"`;
+                });
+                csv += values.join(',') + '\n';
+            });
+
+            downloadFile(csv, 'text/csv', `formularios_${getDateString()}.csv`);
+            showToast('Datos exportados a Excel', 'success');
+        }
+
+        function exportToPDF() {
+            const data = getFilteredAnalysisData();
+            if (!data || data.length === 0) {
+                showToast('No hay datos para exportar', 'error');
+                return;
+            }
+
+            // Cargar jsPDF si no está cargado
+            if (typeof window.jspdf === 'undefined') {
+                showLoading('Cargando librería PDF...');
+                const script = document.createElement('script');
+                script.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+                script.onload = () => {
+                    showLoading(false);
+                    generatePDF();
+                };
+                script.onerror = () => {
+                    showLoading(false);
+                    showToast('Error al cargar la librería PDF', 'error');
+                };
+                document.head.appendChild(script);
+            } else {
+                generatePDF();
+            }
+        }
+
+        function formatReportDate(value) {
+            const dateValue = value ? new Date(value) : new Date();
+            if (isNaN(dateValue.getTime())) return '-';
+            const months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+            const day = String(dateValue.getDate()).padStart(2, '0');
+            const month = months[dateValue.getMonth()];
+            const year = dateValue.getFullYear();
+            return `${day} ${month} ${year}`;
+        }
+
+        function generatePDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+
+            const data = getFilteredAnalysisData();
+            const groups = {};
+            data.forEach(entry => {
+                const rawCommunity = getCommunityName(entry).replace(/\s+/g, ' ').trim();
+                const key = normalizeCommunityKey(rawCommunity);
+                if (!groups[key]) {
+                    groups[key] = {
+                        entries: [],
+                        variants: {}
+                    };
+                }
+                groups[key].entries.push(entry);
+                if (rawCommunity) {
+                    groups[key].variants[rawCommunity] = (groups[key].variants[rawCommunity] || 0) + 1;
+                }
+            });
+
+            const communityNames = Object.keys(groups).sort((a, b) => {
+                const labelA = getCommunityDisplayName(a, groups[a].variants);
+                const labelB = getCommunityDisplayName(b, groups[b].variants);
+                return labelA.localeCompare(labelB, 'es');
+            });
+            const marginX = 14;
+            const pageWidth = doc.internal.pageSize.getWidth();
+            const tableWidth = pageWidth - (marginX * 2);
+            const colWidths = [33, 28, 50, 31, 44]; // Fecha, # Registro, Ubicación, Contrato, Tipo
+            const headers = ['Fecha', '# Registro', 'Ubicación', 'Contrato', 'Tipo'];
+            const headerHeight = 8.5;
+            const rowHeight = 8;
+            const generatedAt = new Date().toLocaleString('es-PA', { dateStyle: 'medium', timeStyle: 'short' });
+            const totalResponses = data.length;
+            const totalHousesRegistered = data.filter(entry => {
+                const house = (entry && (entry.registro || entry.numeroCasa)) || '';
+                return String(house).trim() !== '';
+            }).length;
+            const totalCommunities = communityNames.length;
+            let y = 34;
+
+            const drawPageFrame = () => {
+                doc.setFontSize(13);
+                doc.setTextColor(30, 64, 175);
+                doc.text('CORREGIMIENTO DE EL EMPALME', marginX, 12);
+                doc.setFontSize(9);
+                doc.setTextColor(100, 116, 139);
+                doc.text(`Reporte generado: ${generatedAt}`, marginX, 18);
+                doc.setDrawColor(203, 213, 225);
+                doc.line(marginX, 21, pageWidth - marginX, 21);
+            };
+
+            drawPageFrame();
+
+            const ensureSpace = (required = 12) => {
+                if (y + required > 282) {
+                    doc.addPage();
+                    y = 34;
+                    drawPageFrame();
+                }
+            };
+
+            const drawTableHeader = () => {
+                doc.setFillColor(59, 130, 246);
+                doc.rect(marginX, y, tableWidth, headerHeight, 'F');
+                doc.setTextColor(255, 255, 255);
+                doc.setFontSize(10);
+                let x = marginX + 1.2;
+                headers.forEach((label, i) => {
+                    doc.text(label, x, y + 5.8);
+                    x += colWidths[i];
+                });
+                y += headerHeight;
+            };
+
+            communityNames.forEach((community, index) => {
+                const entries = groups[community].entries;
+                const displayCommunity = getCommunityDisplayName(community, groups[community].variants);
+                const houses = entries
+                    .map(e => String(e.numeroCasa || '-').trim())
+                    .filter(v => v && v !== '-');
+                const housesRegistered = houses.length;
+                const contractYes = entries.filter(e => getContractStatus(e.contratoBasura) === 'Si').length;
+                const contractNo = entries.length - contractYes;
+                const serviceMunicipal = entries.filter(e => getServiceType(e.tipoServicio) === 'Municipal').length;
+                const servicePrivate = entries.filter(e => getServiceType(e.tipoServicio) === 'Privado').length;
+                const serviceNone = entries.filter(e => getServiceType(e.tipoServicio) === 'Sin Servicio').length;
+
+                // Espacio entre comunidades para que no queden pegadas visualmente
+                if (index > 0) y += 12;
+                ensureSpace(72);
+
+                doc.setFontSize(18);
+                doc.setTextColor(59, 130, 246);
+                doc.text(displayCommunity, marginX, y);
+                y += 8;
+
+                doc.setFontSize(12);
+                doc.setTextColor(17, 24, 39);
+                doc.text(`Total respuestas: ${entries.length} | Casas registradas: ${housesRegistered}`, marginX + 6, y);
+                y += 5;
+
+                // Panel ejecutivo por comunidad
+                const summaryX = marginX + 6;
+                const summaryY = y;
+                const summaryW = tableWidth - 12;
+                const summaryH = 30;
+                doc.setFillColor(255, 255, 255);
+                doc.setDrawColor(203, 213, 225);
+                doc.rect(summaryX, summaryY, summaryW, summaryH, 'FD');
+
+                doc.setFontSize(9);
+                doc.setTextColor(100, 116, 139);
+                doc.text('Resumen de indicadores', summaryX + 3, summaryY + 5.2);
+                doc.setDrawColor(226, 232, 240);
+                doc.line(summaryX + 2, summaryY + 7, summaryX + summaryW - 2, summaryY + 7);
+
+                const kpis = [
+                    { label: 'Con contrato', value: contractYes, color: [5, 150, 105] },
+                    { label: 'Sin contrato', value: contractNo, color: [220, 38, 38] },
+                    { label: 'Municipal', value: serviceMunicipal, color: [37, 99, 235] },
+                    { label: 'Privado', value: servicePrivate, color: [217, 119, 6] },
+                    { label: 'Sin servicio', value: serviceNone, color: [75, 85, 99] }
+                ];
+
+                const innerX = summaryX + 3;
+                const innerY = summaryY + 9;
+                const gap = 2;
+                const cardH = 18;
+                const cols = 5;
+                const cardW = (summaryW - 6 - (gap * (cols - 1))) / cols;
+
+                const drawKpiCard = (kpi, x, yCard, width) => {
+                    doc.setFillColor(248, 250, 252);
+                    doc.setDrawColor(226, 232, 240);
+                    doc.rect(x, yCard, width, cardH, 'FD');
+
+                    doc.setDrawColor(kpi.color[0], kpi.color[1], kpi.color[2]);
+                    doc.line(x, yCard + cardH, x + width, yCard + cardH);
+
+                    doc.setFontSize(7.5);
+                    doc.setTextColor(100, 116, 139);
+                    doc.text(kpi.label, x + 1.4, yCard + 5.2);
+
+                    doc.setFontSize(11.5);
+                    doc.setTextColor(kpi.color[0], kpi.color[1], kpi.color[2]);
+                    doc.text(String(kpi.value), x + 1.6, yCard + 14);
+                };
+
+                kpis.forEach((kpi, idx) => {
+                    drawKpiCard(kpi, innerX + (idx * (cardW + gap)), innerY, cardW);
+                });
+
+                y += summaryH + 5;
+
+                ensureSpace(headerHeight + rowHeight);
+                drawTableHeader();
+
+                doc.setFontSize(11);
+                doc.setTextColor(15, 23, 42);
+
+                entries.forEach(entry => {
+                    ensureSpace(rowHeight + 1);
+                    if (y + rowHeight > 282) {
+                        doc.addPage();
+                        y = 34;
+                        drawPageFrame();
+                        drawTableHeader();
+                        doc.setFontSize(11);
+                        doc.setTextColor(15, 23, 42);
+                    }
+
+                    const row = [
+                        entry.fecha ? (entry.fechaFormato || formatDateValue(entry.fecha)) : formatReportDate(entry.timestamp || entry.createdAt || entry.createdDate),
+                        String(entry.registro || entry.numeroCasa || '-'),
+                        String(entry.ubicacion || entry.comunidad || '-'),
+                        getContractStatus(entry.contratoBasura),
+                        getServiceType(entry.tipoServicio)
+                    ];
+
+                    let x = marginX + 1.2;
+                    row.forEach((cell, i) => {
+                        const maxChars = i === 2 ? 24 : (i === 4 ? 14 : 12);
+                        doc.text(String(cell).substring(0, maxChars), x, y + 5.5);
+                        x += colWidths[i];
+                    });
+
+                    doc.setDrawColor(226, 232, 240);
+                    doc.line(marginX, y + rowHeight - 0.5, marginX + tableWidth, y + rowHeight - 0.5);
+                    y += rowHeight;
+                });
+
+                // Separación adicional al finalizar cada comunidad
+                y += 6;
+            });
+
+            // Resumen general del reporte al final del último cuadro
+            ensureSpace(24);
+            doc.setFillColor(248, 250, 252);
+            doc.setDrawColor(203, 213, 225);
+            doc.rect(marginX, y, tableWidth, 20, 'FD');
+            doc.setFontSize(11);
+            doc.setTextColor(30, 41, 59);
+            doc.text('Resumen General del Reporte', marginX + 3, y + 6);
+            doc.setFontSize(10);
+            doc.setTextColor(51, 65, 85);
+            doc.text(`Total de respuestas: ${totalResponses}`, marginX + 3, y + 12);
+            doc.text(`Total de casas registradas: ${totalHousesRegistered}`, marginX + 68, y + 12);
+            doc.text(`Total de comunidades: ${totalCommunities}`, marginX + 3, y + 17);
+            y += 24;
+
+            const pageCount = doc.getNumberOfPages();
+            for (let i = 1; i <= pageCount; i++) {
+                doc.setPage(i);
+                doc.setFontSize(9);
+                doc.setTextColor(100, 116, 139);
+                doc.text(`Página ${i} de ${pageCount}`, pageWidth - marginX, 289, { align: 'right' });
+            }
+
+            doc.save(`reporte_datos_${getDateString()}.pdf`);
+            showToast('PDF generado correctamente', 'success');
+        }
+
+        // ============================================
+        // UTILIDADES
+        // ============================================
+        function updateUI() {
+            updateFormsList();
+        }
+
+        function updateFormsList() {
+            const container = document.getElementById('formsContainer');
+            if (!container) return;
+            
+            if (forms.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-clipboard-list"></i>
+                        <h3>No hay formularios aún</h3>
+                        <p>Agrega tus formularios manualmente o conecta con Google para sincronizar</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="forms-grid">
+                    ${forms.map(form => `
+                        <div class="form-card">
+                            <button class="delete-btn" onclick="deleteForm(decodeURIComponent('${encodeURIComponent(String(form.id || ''))}'))">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                            <div class="form-card-header">
+                                <div>
+                                    <div class="form-card-title">${escapeHtml(form.name)}</div>
+                                    <div class="form-card-desc">${escapeHtml(form.description)}</div>
+                                </div>
+                            </div>
+                            <div class="form-card-meta">
+                                <span><i class="fas fa-calendar"></i> ${escapeHtml(formatDate(form.createdDate))}</span>
+                                <span><i class="fas fa-users"></i> ${escapeHtml(String(form.responseCount || 0))} respuestas</span>
+                            </div>
+                            <div class="form-card-actions">
+                                <button class="btn btn-primary" onclick="openForm(decodeURIComponent('${encodeURIComponent(String(form.url || ''))}'))">
+                                    <i class="fas fa-external-link-alt"></i> Abrir
+                                </button>
+                                <button class="btn btn-outline" onclick="syncForm(decodeURIComponent('${encodeURIComponent(String(form.id || ''))}'))">
+                                    <i class="fas fa-sync"></i> Sincronizar
+                                </button>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function formatDate(dateString) {
+            if (!dateString) return '-';
+            try {
+                const date = new Date(dateString);
+                return date.toLocaleDateString('es-ES', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric'
+                });
+            } catch {
+                return dateString;
+            }
+        }
+
+        function getDateString() {
+            return new Date().toISOString().split('T')[0];
+        }
+
+        function downloadFile(content, type, filename) {
+            const blob = new Blob([content], { type });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function showLoading(show, text = 'Cargando...') {
+            const overlay = document.getElementById('loadingOverlay');
+            const loadingText = document.getElementById('loadingText');
+            
+            if (show) {
+                loadingText.textContent = text;
+                overlay.classList.add('active');
+            } else {
+                overlay.classList.remove('active');
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            const iconName = type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle';
+            toast.textContent = '';
+            const icon = document.createElement('i');
+            icon.className = `fas fa-${iconName}`;
+            const text = document.createElement('span');
+            text.textContent = String(message ?? '');
+            toast.appendChild(icon);
+            toast.appendChild(text);
+            toast.className = `toast ${type} show`;
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Sincronizar formulario específico
+        async function syncForm(formId) {
+            if (!scriptUrl) {
+                showToast('Configura primero la URL del script de Google Apps', 'error');
+                return;
+            }
+
+            showLoading('Sincronizando...');
+
+            try {
+                const response = await fetch(`${scriptUrl}?action=getData&formId=${encodeURIComponent(String(formId || ''))}`, {
+                    method: 'GET',
+                    mode: 'cors'
+                });
+
+                const data = await response.json();
+
+                if (data.success && data.data) {
+                    currentData = data.data.map((entry, index) => normalizeImportedRow(entry, index));
+                    normalizeImportedRecordNumbers();
+                    
+                    // Actualizar contador de respuestas
+                    const form = forms.find(f => f.id === formId);
+                    if (form) {
+                        form.responseCount = currentData.length;
+                        form.lastModified = new Date().toISOString();
+                    }
+                    
+                    saveToStorage();
+                    updateUI();
+                    updateAnalysis();
+                    
+                    showToast(`Sincronizado: ${data.data.length} respuestas`, 'success');
+                } else {
+                    throw new Error(data.message || 'No se pudieron obtener los datos');
+                }
+            } catch (error) {
+                showToast('Error de sincronización: ' + error.message, 'error');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // ============================================
+        // INGRESO MANUAL DE DATOS
+        // ============================================
+        function addManualData() {
+            const isEditing = !!editingManualId;
+            const dateValue = document.getElementById('manualDate').value;
+            const requestedRecordNumber = document.getElementById('manualRecordNumber').value.trim();
+            const location = document.getElementById('manualLocation').value.trim();
+            const contract = document.getElementById('manualContract').value;
+            const type = document.getElementById('manualType').value;
+
+            // Validación
+            if (!dateValue || !location || !contract || !type) {
+                showToast('Por favor completa todos los campos obligatorios (*)', 'error');
+                return;
+            }
+
+            const dateFormatted = formatDateValue(dateValue);
+
+            const targetId = editingManualId || Date.now().toString();
+            const targetCommunityKey = getCommunityRecordKeyFromValue(location);
+            const usedNumbers = collectUsedRecordNumbers({
+                includeManual: true,
+                includeImported: true,
+                excludeManualId: isEditing ? targetId : '',
+                communityKey: targetCommunityKey
+            });
+            const parsedRequested = extractPositiveRecordNumber(requestedRecordNumber);
+            const nextAvailable = getNextAvailableRecordNumber({
+                includeManual: true,
+                includeImported: true,
+                excludeManualId: isEditing ? targetId : '',
+                communityKey: targetCommunityKey
+            });
+            const finalRecordNumber = (!parsedRequested || usedNumbers.has(parsedRequested))
+                ? nextAvailable
+                : parsedRequested;
+            const recordNumber = String(finalRecordNumber);
+
+            // Crear objeto de dato
+            const dataEntry = {
+                id: targetId,
+                fecha: dateValue,
+                fechaFormato: dateFormatted,
+                registro: recordNumber,
+                ubicacion: location,
+                contrato: contract,
+                tipo: type,
+                // Compatibilidad con el módulo de análisis ya existente
+                nombre: `Registro ${recordNumber}`,
+                comunidad: location,
+                numeroCasa: recordNumber,
+                contratoBasura: contract,
+                tipoServicio: type,
+                notas: '',
+                fechaHora: new Date().toISOString(),
+                source: 'manual'
+            };
+
+            if (isEditing) {
+                manualData = manualData.map(entry => entry.id === targetId ? dataEntry : entry);
+            } else {
+                // Agregar a array de datos manuales
+                manualData.push(dataEntry);
+            }
+            
+            console.log('[MANUAL] Dato añadido:', dataEntry);
+            console.log('[MANUAL] Total datos manuales:', manualData.length);
+            
+            // Guardar en localStorage
+            saveToStorage();
+            
+            // Actualizar UI
+            displayManualData();
+            console.log('[MANUAL] Llamando updateAnalysis...');
+            updateAnalysis();
+            
+            // Limpiar formulario
+            clearManualForm();
+            
+            showToast(isEditing ? 'Registro actualizado correctamente' : 'Datos registrados correctamente', 'success');
+        }
+
+        function clearManualForm() {
+            editingManualId = null;
+            document.getElementById('manualDate').value = getCurrentDateISO();
+            refreshManualRecordNumberInput();
+            document.getElementById('manualLocation').value = '';
+            document.getElementById('manualContract').value = '';
+            document.getElementById('manualType').value = '';
+            const submitBtn = document.getElementById('manualSubmitBtn');
+            if (submitBtn) {
+                submitBtn.innerHTML = '<i class="fas fa-save"></i> Guardar Datos';
+            }
+        }
+
+        function getNextManualRecordNumber(communityValue = '') {
+            const locationInput = communityValue || (document.getElementById('manualLocation') ? document.getElementById('manualLocation').value : '');
+            return getNextAvailableRecordNumber({
+                includeManual: true,
+                includeImported: true,
+                excludeManualId: editingManualId || '',
+                communityKey: getCommunityRecordKeyFromValue(locationInput)
+            });
+        }
+
+        function refreshManualRecordNumberInput() {
+            const recordInput = document.getElementById('manualRecordNumber');
+            if (!recordInput) return;
+            recordInput.value = String(getNextManualRecordNumber());
+        }
+
+                function displayManualData() {
+            const container = document.getElementById('manualDataContainer');
+            
+            if (manualData.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <h3>Sin datos registrados</h3>
+                        <p>Los datos que registres manualmente aparecerán aquí</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Crear tabla con los datos
+            const headers = ['Fecha', '# Registro', 'Ubicación', 'Contrato', 'Tipo'];
+            let html = `
+                <div class="table-wrapper">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>${headers.join('</th><th>')}</th>
+                                <th style="width: 140px; text-align: center;">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+
+            manualData.forEach(entry => {
+                const contractStatus = getContractStatus(entry.contrato || entry.contratoBasura);
+                const serviceType = getServiceType(entry.tipo || entry.tipoServicio);
+                const displayDate = escapeHtml(formatDateForExcel(entry.fecha || entry.fechaFormato || entry.fechaHora || '') || '-');
+                const displayRecord = escapeHtml(entry.registro || entry.numeroCasa || '-');
+                const displayLocation = escapeHtml(entry.ubicacion || entry.comunidad || '-');
+                const safeContractStatus = escapeHtml(contractStatus);
+                const safeServiceType = escapeHtml(serviceType);
+                const safeEntryId = encodeURIComponent(String(entry.id || ''));
+
+                html += `
+                    <tr>
+                        <td>${displayDate}</td>
+                        <td>${displayRecord}</td>
+                        <td>${displayLocation}</td>
+                        <td><span class="badge ${contractStatus === 'Si' ? 'badge-success' : 'badge-warning'}">${safeContractStatus}</span></td>
+                        <td><span class="badge badge-info">${safeServiceType}</span></td>
+                        <td style="text-align: center;">
+                            <button class="btn-edit-small" onclick="editManualEntry(decodeURIComponent('${safeEntryId}'))" title="Editar">
+                                <i class="fas fa-pen"></i>
+                            </button>
+                            <button class="btn-delete-small" onclick="deleteManualEntry(decodeURIComponent('${safeEntryId}'))" title="Eliminar">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            html += `
+                        </tbody>
+                    </table>
+                </div>
+                <div style="margin-top: 15px; padding: 12px; background: #f0f9ff; border-radius: 8px; color: #0369a1; font-size: 0.9rem;">
+                    <i class="fas fa-info-circle"></i> <strong>Total registros:</strong> ${manualData.length} 
+                    | <strong>Último registro:</strong> #${manualData[manualData.length - 1].registro || manualData[manualData.length - 1].numeroCasa || '-'}
+                </div>
+                <button class="btn btn-outline" onclick="exportManualDataToCSV()" style="margin-top: 15px;">
+                    <i class="fas fa-download"></i> Descargar CSV
+                </button>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        function editManualEntry(id) {
+            const targetId = String(id);
+            const entry = manualData.find(item => item && String(item.id) === targetId);
+            if (!entry) {
+                showToast('No se encontró el registro a editar', 'error');
+                return;
+            }
+
+            editingManualId = targetId;
+            document.getElementById('manualDate').value = entry.fecha || getCurrentDateISO();
+            document.getElementById('manualRecordNumber').value = String(entry.registro || entry.numeroCasa || getNextManualRecordNumber());
+            document.getElementById('manualLocation').value = entry.ubicacion || entry.comunidad || '';
+            document.getElementById('manualContract').value = entry.contrato || entry.contratoBasura || '';
+            document.getElementById('manualType').value = entry.tipo || entry.tipoServicio || '';
+
+            const submitBtn = document.getElementById('manualSubmitBtn');
+            if (submitBtn) {
+                submitBtn.innerHTML = '<i class="fas fa-save"></i> Actualizar Datos';
+            }
+
+            const manualTab = document.getElementById('tab-manual');
+            if (manualTab && !manualTab.classList.contains('active')) {
+                switchTab('manual');
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast('Edita los campos y presiona "Actualizar Datos"', 'success');
+        }
+
+        function deleteManualEntry(id) {
+            if (confirm('¿Estás seguro de que quieres eliminar este registro?')) {
+                const targetId = String(id);
+                if (String(editingManualId || '') === targetId) {
+                    clearManualForm();
+                }
+                manualData = manualData.filter(entry => entry && String(entry.id) !== targetId);
+                saveToStorage();
+                displayManualData();
+                updateAnalysis();
+                refreshManualRecordNumberInput();
+                showToast('Registro eliminado', 'success');
+            }
+        }
+
+        function exportManualDataToCSV() {
+            if (manualData.length === 0) {
+                showToast('No hay datos para exportar', 'error');
+                return;
+            }
+
+            const headers = ['Fecha', '# Registro', 'Ubicación', 'Contrato', 'Tipo'];
+            let csv = '\ufeff' + headers.join(',') + '\n';
+
+            manualData.forEach(entry => {
+                const contractStatus = getContractStatus(entry.contrato || entry.contratoBasura);
+                const serviceType = getServiceType(entry.tipo || entry.tipoServicio);
+                const values = [
+                    `"${formatDateForExcel(entry.fecha || entry.fechaHora || '')}"`,
+                    `"${entry.registro || entry.numeroCasa || ''}"`,
+                    `"${entry.ubicacion || entry.comunidad || ''}"`,
+                    `"${contractStatus}"`,
+                    `"${serviceType}"`
+                ];
+                csv += values.join(',') + '\n';
+            });
+
+            downloadFile(csv, 'text/csv', `datos_manuales_${getDateString()}.csv`);
+            showToast('Datos descargados en CSV', 'success');
+        }
+
+        // Atajo de teclado
+        document.addEventListener('keydown', function(e) {
+            const manualTab = document.getElementById('tab-manual');
+            if (e.ctrlKey && e.key === 'Enter' && manualTab && manualTab.classList.contains('active')) {
+                addManualData();
+            }
+        });
+
+        function getCurrentDateISO() {
+            return new Date().toISOString().split('T')[0];
+        }
+
+        function formatDateValue(dateValue) {
+            if (!dateValue) return '';
+            const parsedDate = new Date(`${dateValue}T00:00:00`);
+            if (Number.isNaN(parsedDate.getTime())) return dateValue;
+            const day = String(parsedDate.getDate()).padStart(2, '0');
+            const month = String(parsedDate.getMonth() + 1).padStart(2, '0');
+            const year = parsedDate.getFullYear();
+            return `${day}/${month}/${year}`;
+        }
+
+        function formatDateForExcel(dateValue) {
+            if (!dateValue) return '';
+            const raw = String(dateValue).trim();
+            const isoDateMatch = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
+            if (isoDateMatch) {
+                return `${isoDateMatch[3]}/${isoDateMatch[2]}/${isoDateMatch[1]}`;
+            }
+            const parsedDate = new Date(raw);
+            if (Number.isNaN(parsedDate.getTime())) return raw;
+            const day = String(parsedDate.getDate()).padStart(2, '0');
+            const month = String(parsedDate.getMonth() + 1).padStart(2, '0');
+            const year = parsedDate.getFullYear();
+            return `${day}/${month}/${year}`;
+        }
+
+    </script>
+</body>
+</html>
+
+
+
+
+
